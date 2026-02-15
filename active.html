@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <title>Математическо раздвижване</title>
+    <style>
+        body { font-family: 'Comic Sans MS', cursive; background-color: #fdf2f2; text-align: center; margin: 0; }
+        .container { max-width: 800px; margin: auto; padding: 20px; }
+        .problem { font-size: 80px; background: white; border-radius: 20px; padding: 20px; border: 5px solid #ff4081; margin: 20px 0; }
+        
+        /* Контейнер за двата варианта */
+        .options-container { display: flex; justify-content: space-around; margin-top: 30px; }
+        
+        .option { cursor: pointer; transition: 0.3s; padding: 20px; border-radius: 20px; background: #fff; border: 4px dashed #ccc; width: 40%; }
+        .option:hover { transform: scale(1.05); background: #fffde7; }
+        
+        .kid-image { font-size: 100px; display: block; margin-bottom: 10px; }
+        .answer-text { font-size: 50px; font-weight: bold; color: #d81b60; }
+        
+        #message { font-size: 35px; margin-top: 30px; min-height: 50px; font-weight: bold; }
+        .score { font-size: 25px; color: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🙋‍♂️ Раздвижи се и сметни! 🙋‍♀️</h1>
+    <p>Направи движението на детето с правилния отговор!</p>
+    <div class="score">Точки: <span id="score">0</span></div>
+
+    <div id="problem" class="problem">...</div>
+
+    <div class="options-container">
+        <div class="option" onclick="check(0)">
+            <span class="kid-image">🙋‍♂️</span>
+            <div id="opt0" class="answer-text">?</div>
+            <p>Вдигни ЛЯВА ръка!</p>
+        </div>
+
+        <div class="option" onclick="check(1)">
+            <span class="kid-image">🙋‍♀️</span>
+            <div id="opt1" class="answer-text">?</div>
+            <p>Вдигни ДЯСНА ръка!</p>
+        </div>
+    </div>
+
+    <div id="message"></div>
+</div>
+
+<script>
+    let correctAnswerValue;
+    let score = 0;
+
+    function nextQuestion() {
+        document.getElementById('message').innerHTML = "";
+        // Числа от 1 до 6
+        let a = Math.floor(Math.random() * 6) + 1;
+        let b = Math.floor(Math.random() * 6) + 1;
+        
+        // Случайно избираме умножение или деление
+        let isMult = Math.random() > 0.5;
+        
+        if (isMult) {
+            correctAnswerValue = a * b;
+            document.getElementById('problem').innerHTML = `${a} × ${b}`;
+        } else {
+            let product = a * b;
+            correctAnswerValue = a;
+            document.getElementById('problem').innerHTML = `${product} ÷ ${b}`;
+        }
+
+        // Генерираме грешен отговор
+        let wrongAnswer = correctAnswerValue + (Math.random() > 0.5 ? 2 : -1);
+        if (wrongAnswer < 0 || wrongAnswer === correctAnswerValue) wrongAnswer = correctAnswerValue + 3;
+
+        // Разпределяме ги случайно в двете позиции (0 или 1)
+        let correctPos = Math.floor(Math.random() * 2);
+        window.correctPos = correctPos;
+
+        document.getElementById('opt' + correctPos).innerHTML = correctAnswerValue;
+        document.getElementById('opt' + (1 - correctPos)).innerHTML = wrongAnswer;
+    }
+
+    function check(clickedPos) {
+        let msg = document.getElementById('message');
+        if (clickedPos === window.correctPos) {
+            score++;
+            document.getElementById('score').innerText = score;
+            msg.innerHTML = "🌟 БРАВО! СТРАХОТНО ДВИЖЕНИЕ! 🌟";
+            msg.style.color = "green";
+            setTimeout(nextQuestion, 2000);
+        } else {
+            msg.innerHTML = "❌ Опитай пак с другото движение!";
+            msg.style.color = "red";
+        }
+    }
+
+    // Стартиране
+    nextQuestion();
+</script>
+
+</body>
+</html>
